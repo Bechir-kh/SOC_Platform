@@ -1,0 +1,225 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Overview · NexBloc SOC{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="{{ path('app_home') }}" aria-label="NexBloc SOC home">
+            <img class="brand-image" src="{{ asset('images/logo.png') }}" alt="NexBloc">
+        </a>
+
+        <div class="workspace-label">Workspace</div>
+        <nav class="nav-list">
+            <a class="nav-link active" href="#overview" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Overview</span>
+            </a>
+            <a class="nav-link" href="#incidents">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6m-3-3v6"/></svg>
+                <span>Incidents</span><span class="nav-count alert">12</span>
+            </a>
+            <a class="nav-link" href="#activity">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                <span>Activity</span>
+            </a>
+            <a class="nav-link" href="#threat-watch">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                <span>Threat watch</span><span class="nav-count">3</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-spacer"></div>
+        <div class="workspace-label">Management</div>
+        <nav class="nav-list">
+            <a class="nav-link" href="#team">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Team</span>
+            </a>
+            <a class="nav-link" href="#settings">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1) scale(.96)"/></svg>
+                <span>Settings</span>
+            </a>
+        </nav>
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-foot">
+            <span class="avatar">SC</span>
+            <span class="user-copy"><span class="user-name">Sarah Chen</span><span class="user-role">SOC Analyst · Tier 2</span></span>
+            <span class="online-dot" aria-label="Online"></span>
+        </div>
+    </aside>
+
+    <main class="main" id="overview">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="icon-button mobile-menu" type="button" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                NexBloc <span class="breadcrumb-separator">/</span> <strong>Overview</strong>
+            </div>
+            <div class="top-actions">
+                <span class="system-status"><span class="online-dot"></span> All systems operational</span>
+                <span class="top-divider"></span>
+                <button class="icon-button" type="button" data-notifications aria-label="Notifications">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+                    <span class="notification-dot"></span>
+                </button>
+                <span class="avatar">SC</span>
+            </div>
+        </header>
+
+        <div class="content">
+            <section class="page-heading" aria-labelledby="page-title">
+                <div>
+                    <div class="eyebrow">Security operations center</div>
+                    <h1 id="page-title">Good morning, Sarah <span aria-hidden="true">✦</span></h1>
+                    <p class="page-subtitle">Here’s what’s happening across your security environment today.</p>
+                </div>
+                <div class="heading-actions">
+                    <button class="button" type="button" data-refresh>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+                        Refresh
+                    </button>
+                    <button class="button button-primary" type="button" data-open-modal>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                        New incident
+                    </button>
+                </div>
+            </section>
+
+            <section class="metric-grid" aria-label="Incident summary">
+                <article class="metric-card">
+                    <div class="metric-top"><span class="metric-label">Active incidents</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M12 8v4m0 4h.01"/></svg></span></div>
+                    <div class="metric-value">24</div>
+                    <div class="metric-foot"><span class="trend-up">↑ 12%</span> <span>vs. last 24 hours</span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span class="metric-label">Critical alerts</span><span class="metric-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg></span></div>
+                    <div class="metric-value">03</div>
+                    <div class="metric-foot"><span class="trend-up">↑ 2 new</span> <span>in the last hour</span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span class="metric-label">Mean response time</span><span class="metric-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span></div>
+                    <div class="metric-value">8<span style="font-size:15px">m</span> 42<span style="font-size:15px">s</span></div>
+                    <div class="metric-foot"><span class="trend-down">↓ 18%</span> <span>faster than target</span></div>
+                </article>
+                <article class="metric-card">
+                    <div class="metric-top"><span class="metric-label">Resolved today</span><span class="metric-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m9 11 3 3L22 4"/></svg></span></div>
+                    <div class="metric-value">18</div>
+                    <div class="metric-foot"><span class="trend-down">↑ 6</span> <span>compared to yesterday</span></div>
+                </article>
+            </section>
+
+            <section class="dashboard-grid" aria-label="Security analytics">
+                <article class="panel">
+                    <header class="panel-header">
+                        <div><h2 class="panel-title">Incident activity</h2><p class="panel-subtitle">Threats detected across your environment</p></div>
+                        <div style="display:flex;align-items:center;gap:12px">
+                            <div class="chart-legend"><span class="legend-item"><i class="legend-dot"></i>Detected</span><span class="legend-item"><i class="legend-dot cyan"></i>Resolved</span></div>
+                            <select class="select-dark" aria-label="Activity time range"><option>Last 24h</option><option>Last 7 days</option><option>Last 30 days</option></select>
+                        </div>
+                    </header>
+                    <div class="chart-area" role="img" aria-label="Incident activity chart, detections trending upward toward evening">
+                        <div class="chart-grid"><span></span><span></span><span></span><span></span><span></span></div>
+                        <div class="chart-labels"><span>40</span><span>30</span><span>20</span><span>10</span><span>0</span></div>
+                        <svg class="chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+                            <defs><linearGradient id="detected-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4c9aff" stop-opacity=".24"/><stop offset="1" stop-color="#4c9aff" stop-opacity="0"/></linearGradient><linearGradient id="resolved-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#38d8d0" stop-opacity=".12"/><stop offset="1" stop-color="#38d8d0" stop-opacity="0"/></linearGradient></defs>
+                            <path d="M0 125 C30 118 36 100 65 108 S104 126 133 98 S167 87 198 96 S235 115 264 78 S302 64 330 78 S369 91 397 58 S433 65 463 51 S496 73 529 39 S566 49 600 23 L600 160 L0 160Z" fill="url(#detected-fill)"/>
+                            <path d="M0 125 C30 118 36 100 65 108 S104 126 133 98 S167 87 198 96 S235 115 264 78 S302 64 330 78 S369 91 397 58 S433 65 463 51 S496 73 529 39 S566 49 600 23" fill="none" stroke="#55a2ff" stroke-width="2.3" vector-effect="non-scaling-stroke"/>
+                            <path d="M0 145 C30 140 42 129 65 134 S103 142 133 122 S168 123 198 128 S231 136 264 112 S300 107 330 116 S368 123 397 97 S430 103 463 88 S495 101 529 77 S568 84 600 68 L600 160 L0 160Z" fill="url(#resolved-fill)"/>
+                            <path d="M0 145 C30 140 42 129 65 134 S103 142 133 122 S168 123 198 128 S231 136 264 112 S300 107 330 116 S368 123 397 97 S430 103 463 88 S495 101 529 77 S568 84 600 68" fill="none" stroke="#38d8d0" stroke-width="1.8" vector-effect="non-scaling-stroke"/>
+                        </svg>
+                        <div class="chart-axis"><span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>Now</span></div>
+                    </div>
+                </article>
+
+                <article class="panel">
+                    <header class="panel-header"><div><h2 class="panel-title">By severity</h2><p class="panel-subtitle">Open incidents by priority</p></div><button class="icon-button" type="button" aria-label="Severity chart options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></header>
+                    <div class="severity-body">
+                        <div class="severity-chart">
+                            <div class="donut"><div class="donut-copy"><strong>24</strong><span>total alerts</span></div></div>
+                            <div class="severity-legend">
+                                <div class="severity-row"><i class="legend-dot critical"></i>Critical <strong>03</strong></div>
+                                <div class="severity-row"><i class="legend-dot high"></i>High <strong>06</strong></div>
+                                <div class="severity-row"><i class="legend-dot medium"></i>Medium <strong>08</strong></div>
+                                <div class="severity-row"><i class="legend-dot low"></i>Low <strong>07</strong></div>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="panel incidents-panel" id="incidents" aria-labelledby="incident-heading">
+                <header class="incidents-toolbar">
+                    <h2 class="panel-title" id="incident-heading">Recent incidents <span style="color:#76869b;font:400 9px 'DM Sans',sans-serif">(24)</span></h2>
+                    <div class="incident-tabs" role="group" aria-label="Filter incidents by status">
+                        <button class="tab-button active" type="button" data-status-filter="All">All incidents</button>
+                        <button class="tab-button" type="button" data-status-filter="Open">Open</button>
+                        <button class="tab-button" type="button" data-status-filter="Investigating">Investigating</button>
+                        <button class="tab-button" type="button" data-status-filter="Resolved">Resolved</button>
+                    </div>
+                    <label class="search-box">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                        <input type="search" placeholder="Search incidents..." aria-label="Search incidents" data-incident-search>
+                    </label>
+                </header>
+                <div class="table-wrap">
+                    <table class="incident-table">
+                        <thead><tr><th>Incident</th><th>Category</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Created</th><th aria-label="Actions"></th></tr></thead>
+                        <tbody data-incident-rows>
+                            {% for incident in incidents %}
+                                <tr data-incident-row data-status="{{ incident.status }}" data-search="{{ (incident.id ~ ' ' ~ incident.title ~ ' ' ~ incident.category ~ ' ' ~ incident.severity ~ ' ' ~ incident.assignee)|lower }}">
+                                    <td><span class="incident-id">{{ incident.id }}</span><span class="incident-title">{{ incident.title }}</span></td>
+                                    <td><span class="category-cell"><span class="category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>{{ incident.category }}</span></td>
+                                    <td><span class="severity-pill severity-{{ incident.severity|lower }}">{{ incident.severity }}</span></td>
+                                    <td><span class="status-pill status-{{ incident.status|lower }}">{{ incident.status }}</span></td>
+                                    <td><span class="assignee"><span class="avatar">{{ incident.initials }}</span>{{ incident.assignee }}</span></td>
+                                    <td class="time-cell">{{ incident.time }}</td>
+                                    <td><button class="row-menu" type="button" aria-label="More actions for {{ incident.id }}">···</button></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="empty-state" data-empty-state hidden>No incidents match your search.</div>
+                </div>
+                <footer class="table-footer"><span data-result-count>Showing 5 of 24 incidents</span><div class="pagination"><button type="button" aria-label="Previous page" disabled>‹</button><span class="page-number">1</span><button type="button" aria-label="Next page">›</button></div></footer>
+            </section>
+
+            <section class="bottom-grid">
+                <article class="panel" id="activity">
+                    <header class="panel-header"><div><h2 class="panel-title">Live activity</h2><p class="panel-subtitle">Latest updates from your team</p></div><a class="nav-count" href="#activity">View all →</a></header>
+                    <div class="activity-list">
+                        <div class="activity-item"><span class="activity-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 9v4m0 4h.01"/><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/></svg></span><div class="activity-copy"><strong>Sarah Chen</strong> escalated <strong>INC-2847</strong> to Critical<span>Unusual outbound traffic detected</span></div><span class="activity-time">4 min ago</span></div>
+                        <div class="activity-item"><span class="activity-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg></span><div class="activity-copy"><strong>Alex Morgan</strong> added investigation notes to <strong>INC-2845</strong><span>Suspicious PowerShell execution</span></div><span class="activity-time">12 min ago</span></div>
+                        <div class="activity-item"><span class="activity-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 12 4 4L19 6"/></svg></span><div class="activity-copy"><strong>Sam Rivera</strong> resolved <strong>INC-2843</strong><span>Endpoint protection agent disabled</span></div><span class="activity-time">28 min ago</span></div>
+                    </div>
+                </article>
+                <article class="panel" id="threat-watch">
+                    <header class="panel-header"><div><h2 class="panel-title">Threat watch</h2><p class="panel-subtitle">Indicators requiring attention</p></div><span class="severity-pill severity-high">3 active</span></header>
+                    <div class="watchlist-body">
+                        <div class="watch-item"><div class="watch-copy"><span class="watch-title">185.220.101.47</span><span class="watch-meta">Known Tor exit node · 8 sightings</span></div><span class="watch-score">High</span></div>
+                        <div class="watch-item"><div class="watch-copy"><span class="watch-title">invoice_update.zip</span><span class="watch-meta">Malware hash match · 2 endpoints</span></div><span class="watch-score">Critical</span></div>
+                        <div class="watch-item"><div class="watch-copy"><span class="watch-title">login-microsoft-secure.com</span><span class="watch-meta">Phishing domain · reported 14 min ago</span></div><span class="watch-score amber">Medium</span></div>
+                    </div>
+                </article>
+            </section>
+        </div>
+    </main>
+</div>
+
+<div class="modal-backdrop" data-incident-modal hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <header class="modal-header"><h2 id="modal-title">Create an incident</h2><button class="icon-button" type="button" data-close-modal aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
+        <form class="modal-form" data-incident-form>
+            <label class="field">Incident title<input name="title" required maxlength="120" placeholder="e.g. Suspicious login from unusual location"></label>
+            <label class="field">Description<textarea name="description" maxlength="500" placeholder="Add context to help your team investigate..."></textarea></label>
+            <div class="form-row">
+                <label class="field">Severity<select name="severity"><option>High</option><option>Critical</option><option>Medium</option><option>Low</option></select></label>
+                <label class="field">Category<select name="category"><option>Network</option><option>Endpoint</option><option>Identity</option><option>Email</option><option>Other</option></select></label>
+            </div>
+            <div class="modal-actions"><button class="button" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Create incident</button></div>
+        </form>
+    </section>
+</div>
+<div class="toast" role="status" aria-live="polite" data-toast><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span data-toast-message>Done</span></div>
+{% endblock %}
