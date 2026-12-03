@@ -1,6 +1,26 @@
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 
+const themeToggle = document.querySelector('[data-theme-toggle]');
+
+if (themeToggle) {
+    const updateThemeToggle = () => {
+        const isDark = document.documentElement.dataset.theme !== 'light';
+        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+        themeToggle.setAttribute('aria-label', label);
+        themeToggle.setAttribute('title', label);
+        document.querySelector('meta[name="theme-color"]').content = isDark ? '#090b10' : '#f4f6f9';
+    };
+
+    updateThemeToggle();
+    themeToggle.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = nextTheme;
+        localStorage.setItem('nexbloc-theme', nextTheme);
+        updateThemeToggle();
+    });
+}
+
 const rows = document.querySelector('[data-incident-rows]');
 
 if (rows) {
