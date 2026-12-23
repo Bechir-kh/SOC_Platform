@@ -1,0 +1,60 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create account · NexBloc SOC{% endblock %}
+
+{% block body %}
+<div class="auth-shell">
+    <aside class="auth-brand-panel">
+        <a class="auth-logo" href="{{ path('app_login') }}"><img src="{{ asset('images/logo.png') }}" alt="NexBloc"></a>
+        <div class="auth-intro">
+            <span class="auth-kicker">A trusted team starts here</span>
+            <h1>Better response<br>starts together.</h1>
+            <p>NexBloc is an invite-only workspace. Use the onboarding token shared by your SOC administrator to create your account.</p>
+        </div>
+        <div class="auth-brand-footer"><span class="auth-status-dot"></span> Every account is verified by invitation.</div>
+    </aside>
+
+    <main class="auth-main">
+        <div class="auth-form-wrap auth-form-wrap-register">
+            <div class="auth-mobile-logo"><img src="{{ asset('images/logo.png') }}" alt="NexBloc"></div>
+            <span class="auth-step">TEAM ONBOARDING</span>
+            <h2>Create your account</h2>
+            <p class="auth-description">Your administrator’s invite token is required to join.</p>
+
+            {% if errors is not empty %}
+                <div class="auth-notice auth-notice-error" role="alert">
+                    <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                </div>
+            {% endif %}
+
+            <form class="auth-form" method="post" action="{{ path('app_register') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+                <div class="auth-name-row">
+                    <label class="auth-field" for="register-first-name">First name
+                        <input id="register-first-name" type="text" name="firstName" value="{{ values.firstName }}" maxlength="100" autocomplete="given-name" required autofocus>
+                    </label>
+                    <label class="auth-field" for="register-last-name">Last name
+                        <input id="register-last-name" type="text" name="lastName" value="{{ values.lastName }}" maxlength="100" autocomplete="family-name" required>
+                    </label>
+                </div>
+                <label class="auth-field" for="register-email">Work email
+                    <input id="register-email" type="email" name="email" value="{{ values.email }}" maxlength="180" autocomplete="email" required>
+                </label>
+                <label class="auth-field" for="register-token">Onboarding token
+                    <input id="register-token" type="text" name="inviteToken" value="{{ values.inviteToken }}" maxlength="128" autocomplete="one-time-code" spellcheck="false" required>
+                </label>
+                <label class="auth-field" for="register-password">Password
+                    <input id="register-password" type="password" name="password" minlength="12" maxlength="4096" autocomplete="new-password" aria-describedby="password-hint" required>
+                </label>
+                <p class="auth-field-hint" id="password-hint">Use at least 12 characters.</p>
+                <label class="auth-field" for="register-password-confirmation">Confirm password
+                    <input id="register-password-confirmation" type="password" name="passwordConfirmation" minlength="12" maxlength="4096" autocomplete="new-password" required>
+                </label>
+                <button class="auth-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+            </form>
+
+            <p class="auth-switch">Already have an account? <a href="{{ path('app_login') }}">Sign in <span aria-hidden="true">→</span></a></p>
+        </div>
+    </main>
+</div>
+{% endblock %}

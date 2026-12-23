@@ -4,21 +4,25 @@ import './styles/app.css';
 const themeToggle = document.querySelector('[data-theme-toggle]');
 
 if (themeToggle) {
-    const updateThemeToggle = () => {
-        const isDark = document.documentElement.dataset.theme !== 'light';
+    const applyTheme = (theme, persist = false) => {
+        const isDark = theme === 'dark';
+        document.documentElement.dataset.theme = theme;
+        themeToggle.setAttribute('aria-pressed', String(isDark));
         const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
         themeToggle.setAttribute('aria-label', label);
         themeToggle.setAttribute('title', label);
-        document.querySelector('meta[name="theme-color"]').content = isDark ? '#090b10' : '#f4f6f9';
+        document.querySelector('meta[name="theme-color"]').content = isDark ? '#090b10' : '#edf0f4';
+
+        if (persist) {
+            localStorage.setItem('nexbloc-theme-v2', theme);
+        }
     };
 
-    updateThemeToggle();
     themeToggle.addEventListener('click', () => {
         const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-        document.documentElement.dataset.theme = nextTheme;
-        localStorage.setItem('nexbloc-theme', nextTheme);
-        updateThemeToggle();
+        applyTheme(nextTheme, true);
     });
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 }
 
 const rows = document.querySelector('[data-incident-rows]');
@@ -33,12 +37,6 @@ if (rows) {
     const toastMessage = document.querySelector('[data-toast-message]');
     let activeStatus = 'All';
     let toastTimer;
-    let nextIncidentId = Math.max(
-        0,
-        ...Array.from(rows.querySelectorAll('.incident-id'), (element) => {
-            return Number(element.textContent.replace('INC-', '')) || 0;
-        }),
-    ) + 1;
 
     const showToast = (message) => {
         toastMessage.textContent = message;
@@ -100,79 +98,6 @@ if (rows) {
         if (event.key === 'Escape' && !modal.hidden) closeModal();
     });
 
-    form.addEventListener('submit', (event) => {
-        event.preventDefault();
-
-        const title = form.elements.title.value.trim();
-        if (!title) return;
-
-        const severity = form.elements.severity.value;
-        const category = form.elements.category.value;
-        const id = `INC-${String(nextIncidentId++).padStart(4, '0')}`;
-        const row = document.createElement('tr');
-        row.dataset.incidentRow = '';
-        row.dataset.status = 'Open';
-        row.dataset.search = `${id} ${title} ${category} ${severity} Sarah Chen`.toLowerCase();
-
-        const incidentCell = document.createElement('td');
-        const incidentId = document.createElement('span');
-        incidentId.className = 'incident-id';
-        incidentId.textContent = id;
-        const incidentTitle = document.createElement('span');
-        incidentTitle.className = 'incident-title';
-        incidentTitle.textContent = title;
-        incidentCell.append(incidentId, incidentTitle);
-
-        const categoryCell = document.createElement('td');
-        const categoryLabel = document.createElement('span');
-        categoryLabel.className = 'category-cell';
-        const categoryIcon = document.createElement('span');
-        categoryIcon.className = 'category-icon';
-        categoryIcon.textContent = '◇';
-        categoryLabel.append(categoryIcon, document.createTextNode(category));
-        categoryCell.append(categoryLabel);
-
-        const severityCell = document.createElement('td');
-        const severityPill = document.createElement('span');
-        severityPill.className = `severity-pill severity-${severity.toLowerCase()}`;
-        severityPill.textContent = severity;
-        severityCell.append(severityPill);
-
-        const statusCell = document.createElement('td');
-        const statusPill = document.createElement('span');
-        statusPill.className = 'status-pill status-open';
-        statusPill.textContent = 'Open';
-        statusCell.append(statusPill);
-
-        const assigneeCell = document.createElement('td');
-        const assignee = document.createElement('span');
-        assignee.className = 'assignee';
-        const avatar = document.createElement('span');
-        avatar.className = 'avatar';
-        avatar.textContent = 'SC';
-        assignee.append(avatar, document.createTextNode('Sarah Chen'));
-        assigneeCell.append(assignee);
-
-        const timeCell = document.createElement('td');
-        timeCell.className = 'time-cell';
-        timeCell.textContent = 'Just now';
-
-        const actionCell = document.createElement('td');
-        const menuButton = document.createElement('button');
-        menuButton.className = 'row-menu';
-        menuButton.type = 'button';
-        menuButton.setAttribute('aria-label', `More actions for ${id}`);
-        menuButton.textContent = '···';
-        actionCell.append(menuButton);
-        row.append(incidentCell, categoryCell, severityCell, statusCell, assigneeCell, timeCell, actionCell);
-        rows.prepend(row);
-
-        form.reset();
-        closeModal();
-        document.querySelector('[data-status-filter="All"]').click();
-        showToast(`${id} added to this view`);
-    });
-
     document.querySelector('[data-refresh]').addEventListener('click', (event) => {
         const button = event.currentTarget;
         const icon = button.querySelector('svg');
@@ -195,4 +120,53 @@ if (rows) {
     sidebar.querySelectorAll('.nav-link').forEach((link) => {
         link.addEventListener('click', () => sidebar.classList.remove('mobile-open'));
     });
+
+    const overviewLink = sidebar.querySelector('.nav-link[href="#overview"]');
+    const sectionLinks = Array.from(sidebar.querySelectorAll('.nav-link[href^="#"]'))
+        .filter((link) => link.hash !== '#overview' && document.getElementById(link.hash.slice(1)));
+
+    const activateSection = (activeLink) => {
+        sidebar.querySelectorAll('.nav-link').forEach((link) => {
+            const isActive = link === activeLink;
+            link.classList.toggle('active', isActive);
+            if (isActive) {
+                link.setAttribute('aria-current', 'location');
+            } else {
+                link.removeAttribute('aria-current');
+            }
+        });
+    };
+
+    const updateActiveSection = () => {
+        const activationLine = Math.min(window.innerHeight * 0.35, 260);
+        const hashTarget = sectionLinks.find((link) => {
+            const section = document.getElementById(link.hash.slice(1));
+            const bounds = section.getBoundingClientRect();
+
+            return link.hash === window.location.hash && bounds.top <= activationLine && bounds.bottom > 0;
+        });
+
+        if (hashTarget) {
+            activateSection(hashTarget);
+
+            return;
+        }
+
+        let activeLink = overviewLink;
+        let activeTop = Number.NEGATIVE_INFINITY;
+
+        sectionLinks.forEach((link) => {
+            const top = document.getElementById(link.hash.slice(1)).getBoundingClientRect().top;
+            if (top <= activationLine && top > activeTop) {
+                activeLink = link;
+                activeTop = top;
+            }
+        });
+
+        activateSection(activeLink);
+    };
+
+    updateActiveSection();
+    window.addEventListener('scroll', updateActiveSection, { passive: true });
+    window.addEventListener('resize', updateActiveSection);
 }

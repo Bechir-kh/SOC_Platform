@@ -1,15 +1,17 @@
 <!DOCTYPE html>
-<html>
+<html data-theme="light">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#090b10">
+        <meta name="theme-color" content="#edf0f4">
         <meta name="description" content="NexBloc SOC — security incident monitoring and investigation workspace.">
         <title>{% block title %}NexBloc SOC{% endblock %}</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
         <script>
-            const savedTheme = localStorage.getItem('nexbloc-theme');
-            document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+            const savedTheme = localStorage.getItem('nexbloc-theme-v2');
+            const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
+            document.documentElement.dataset.theme = initialTheme;
+            document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#090b10' : '#edf0f4';
         </script>
         {% block stylesheets %}
         {% endblock %}
