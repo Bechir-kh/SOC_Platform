@@ -18,6 +18,8 @@ security:
         main:
             lazy: true
             provider: app_user_provider
+            user_checker: App\Security\UserChecker
+            access_denied_handler: App\Security\DisabledUserAccessDeniedHandler
             form_login:
                 login_path: app_login
                 check_path: app_login
@@ -44,7 +46,8 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/register$, roles: PUBLIC_ACCESS }
-        - { path: ^/, roles: ROLE_USER }
+        - { path: ^/logout$, roles: PUBLIC_ACCESS }
+        - { path: ^/, allow_if: "is_granted('ROLE_USER') and user.isActive()" }
 
 when@test:
     security:

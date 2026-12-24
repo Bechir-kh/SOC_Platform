@@ -14,6 +14,7 @@ use App\Repository\IncidentHistoryRepository;
 use App\Repository\IncidentRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -23,12 +24,18 @@ use Symfony\Component\String\UnicodeString;
 final class DashboardController extends AbstractController
 {
     #[Route('/', name: 'app_home', methods: ['GET'])]
+    #[Route('/soc', name: 'app_soc_home', methods: ['GET'])]
     public function index(
+        Request $request,
         IncidentRepository $incidents,
         IncidentHistoryRepository $history,
         EntityManagerInterface $entityManager,
     ): Response
     {
+        if ('/' === $request->getPathInfo() && $this->isGranted('ROLE_ADMIN')) {
+            return $this->redirectToRoute('app_admin_dashboard');
+        }
+
         $now = new \DateTimeImmutable();
         $chartStart = $now->setTime((int) $now->format('G'), 0)->modify('-23 hours');
         $hourlyActivity = array_fill(0, 24, ['detected' => 0, 'resolved' => 0]);

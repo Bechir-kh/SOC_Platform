@@ -1,0 +1,77 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Edit account · NexBloc SOC{% endblock %}
+
+{% block admin_content %}
+    <section class="admin-page-heading admin-edit-heading">
+        <div>
+            <span class="eyebrow">People & access</span>
+            <h1>Edit account</h1>
+            <p class="page-subtitle">Update identity details and workspace access for {{ user.fullName }}.</p>
+        </div>
+        <a class="button" href="{{ path('app_admin_dashboard', {'_fragment': 'accounts'}) }}">← Back to users</a>
+    </section>
+
+    {% if errors is not empty %}
+        <div class="admin-form-error admin-edit-errors" role="alert">
+            <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+        </div>
+    {% endif %}
+
+    <section class="panel admin-edit-panel" aria-labelledby="edit-account-heading">
+        <header class="admin-section-header">
+            <div>
+                <span class="admin-section-kicker">Account details</span>
+                <h2 id="edit-account-heading">Identity & permissions</h2>
+                <p>Access level changes take effect on the account’s next request.</p>
+            </div>
+            <span class="admin-status-badge{% if user.isActive %} is-active{% else %} is-disabled{% endif %}"><span></span>{{ user.isActive ? 'Active' : 'Disabled' }}</span>
+        </header>
+
+        <form class="admin-edit-form" method="post" action="{{ path('app_admin_user_edit', {id: user.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('edit-account-' ~ user.id) }}">
+            <div class="admin-edit-fields">
+                <label class="admin-form-label" for="account-first-name">First name
+                    <input class="admin-form-control" id="account-first-name" type="text" name="firstName" value="{{ values.firstName }}" maxlength="100" autocomplete="given-name" required>
+                </label>
+                <label class="admin-form-label" for="account-last-name">Last name
+                    <input class="admin-form-control" id="account-last-name" type="text" name="lastName" value="{{ values.lastName }}" maxlength="100" autocomplete="family-name" required>
+                </label>
+                <label class="admin-form-label admin-form-span" for="account-email">Work email
+                    <input class="admin-form-control" id="account-email" type="email" name="email" value="{{ values.email }}" maxlength="180" autocomplete="email" required>
+                </label>
+                <label class="admin-form-label admin-form-span" for="account-role">Access level
+                    <select class="admin-form-control" id="account-role" name="role" required>
+                        <option value="ROLE_ANALYST" {% if values.role == 'ROLE_ANALYST' %}selected{% endif %}>SOC analyst</option>
+                        <option value="ROLE_ADMIN" {% if values.role == 'ROLE_ADMIN' %}selected{% endif %}>Administrator</option>
+                    </select>
+                    <span class="admin-field-help">Administrators can manage accounts, permissions, and onboarding tokens.</span>
+                </label>
+            </div>
+            <div class="admin-edit-actions">
+                <span class="admin-field-help">Member since {{ user.createdAt|date('M j, Y') }}</span>
+                <button class="button button-primary" type="submit">Save changes</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="admin-danger-zone" aria-labelledby="delete-account-heading">
+        <div>
+            <span class="admin-section-kicker">Irreversible action</span>
+            <h2 id="delete-account-heading">Delete this account</h2>
+            <p>Accounts with incident or audit history are retained for traceability. Disable those accounts instead.</p>
+        </div>
+        {% if isSelf %}
+            <span class="admin-field-help">You cannot delete the account you are currently using.</span>
+        {% else %}
+            <form class="admin-delete-form" method="post" action="{{ path('app_admin_user_delete', {id: user.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete-account-' ~ user.id) }}">
+                <label class="admin-delete-confirm">
+                    <input type="checkbox" name="confirmDelete" value="1" required>
+                    <span>I understand this cannot be undone.</span>
+                </label>
+                <button class="button button-danger" type="submit">Delete account</button>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}

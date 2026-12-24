@@ -1,30 +1,6 @@
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 
-const themeToggle = document.querySelector('[data-theme-toggle]');
-
-if (themeToggle) {
-    const applyTheme = (theme, persist = false) => {
-        const isDark = theme === 'dark';
-        document.documentElement.dataset.theme = theme;
-        themeToggle.setAttribute('aria-pressed', String(isDark));
-        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
-        themeToggle.setAttribute('aria-label', label);
-        themeToggle.setAttribute('title', label);
-        document.querySelector('meta[name="theme-color"]').content = isDark ? '#090b10' : '#edf0f4';
-
-        if (persist) {
-            localStorage.setItem('nexbloc-theme-v2', theme);
-        }
-    };
-
-    themeToggle.addEventListener('click', () => {
-        const nextTheme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-        applyTheme(nextTheme, true);
-    });
-    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-}
-
 const rows = document.querySelector('[data-incident-rows]');
 
 if (rows) {
@@ -169,4 +145,50 @@ if (rows) {
     updateActiveSection();
     window.addEventListener('scroll', updateActiveSection, { passive: true });
     window.addEventListener('resize', updateActiveSection);
+}
+
+const copyTokenButton = document.querySelector('[data-copy-token]');
+
+if (copyTokenButton) {
+    const token = document.querySelector('[data-onboarding-token]');
+    const copyStatus = document.querySelector('[data-copy-token-status]');
+
+    copyTokenButton.addEventListener('click', async () => {
+        const tokenValue = token.value.trim();
+
+        try {
+            await navigator.clipboard.writeText(tokenValue);
+            copyStatus.textContent = 'Token copied to clipboard.';
+            return;
+        } catch (error) {
+            console.warn('Clipboard API could not copy the onboarding token; trying the browser fallback.', error);
+        }
+
+        const fallbackInput = document.createElement('textarea');
+        fallbackInput.value = tokenValue;
+        fallbackInput.setAttribute('readonly', '');
+        fallbackInput.style.position = 'fixed';
+        fallbackInput.style.opacity = '0';
+        document.body.append(fallbackInput);
+        fallbackInput.select();
+
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch (error) {
+            console.warn('Browser clipboard fallback failed.', error);
+        } finally {
+            fallbackInput.remove();
+        }
+
+        if (copied) {
+            copyStatus.textContent = 'Token copied to clipboard.';
+
+            return;
+        }
+
+        token.focus();
+        token.select();
+        copyStatus.textContent = 'Clipboard access is unavailable. The token is selected; press Ctrl+C to copy it.';
+    });
 }

@@ -17,7 +17,7 @@ php bin\console doctrine:database:create --if-not-exists
 php bin\console doctrine:migrations:migrate --no-interaction
 ```
 
-The migrations create the schema and default incident categories. Do not import another developer's database dump. Create your own initial administrator after migrating:
+The migrations create the schema, default incident categories, and account activation state. Do not import another developer's database dump. Create your own initial administrator after migrating:
 
 ```powershell
 php bin\console app:administrator:create
@@ -25,7 +25,7 @@ php bin\console app:administrator:create
 
 The command prompts for the administrator's email, first name, last name, and password twice. Password entry is hidden, the password is hashed before storage, and the command refuses to create another administrator if one already exists. Use the email and password you chose to sign in at `/login`.
 
-After signing in, open **Invite tokens** in the dashboard’s Management menu, or visit `/admin/onboarding-tokens`. Only administrators can generate analyst invitations. The plaintext token is displayed once; only its hash is stored. Registration also rejects tokens that would grant administrator access.
+After signing in, administrators land on the `/admin` control center, where they can manage account details and access, disable or enable accounts, delete accounts without incident/audit history, and generate analyst invitations. Accounts with recorded history must be disabled rather than deleted. Administrators cannot disable or delete their own account or remove the last active administrator. The `/admin/onboarding-tokens` URL remains available as an alias. Invite plaintext is displayed once; only its hash is stored. Registration also rejects tokens that would grant administrator access.
 
 Do not issue invite tokens from the command line. The administrator bootstrap command refuses to create another administrator when one already exists.
 

@@ -8,10 +8,51 @@
         <title>{% block title %}NexBloc SOC{% endblock %}</title>
         <link rel="icon" type="image/png" href="{{ asset('images/logo.png') }}">
         <script>
-            const savedTheme = localStorage.getItem('nexbloc-theme-v2');
-            const initialTheme = savedTheme === 'dark' ? 'dark' : 'light';
-            document.documentElement.dataset.theme = initialTheme;
-            document.querySelector('meta[name="theme-color"]').content = initialTheme === 'dark' ? '#090b10' : '#edf0f4';
+            (() => {
+                const storageKey = 'nexbloc-theme-v2';
+                const root = document.documentElement;
+                const themeColor = document.querySelector('meta[name="theme-color"]');
+                let theme = 'light';
+
+                try {
+                    theme = localStorage.getItem(storageKey) === 'dark' ? 'dark' : 'light';
+                } catch (error) {
+                    console.warn('Unable to read the saved theme preference; using light mode.', error);
+                }
+
+                const applyTheme = (nextTheme, persist = false) => {
+                    const isDark = nextTheme === 'dark';
+                    root.dataset.theme = nextTheme;
+                    themeColor.content = isDark ? '#090b10' : '#edf0f4';
+
+                    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+                        const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+                        button.setAttribute('aria-pressed', String(isDark));
+                        button.setAttribute('aria-label', label);
+                        button.setAttribute('title', label);
+                    });
+
+                    if (persist) {
+                        try {
+                            localStorage.setItem(storageKey, nextTheme);
+                        } catch (error) {
+                            console.warn('Unable to save the theme preference; the selection applies to this page only.', error);
+                        }
+                    }
+                };
+
+                applyTheme(theme);
+                document.addEventListener('click', (event) => {
+                    if (!(event.target instanceof Element)) {
+                        return;
+                    }
+
+                    const button = event.target.closest('[data-theme-toggle]');
+                    if (button) {
+                        applyTheme(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+                    }
+                });
+            })();
         </script>
         {% block stylesheets %}
         {% endblock %}

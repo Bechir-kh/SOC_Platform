@@ -33,9 +33,9 @@
         <div class="workspace-label">Management</div>
         <nav class="nav-list">
             {% if is_granted('ROLE_ADMIN') %}
-            <a class="nav-link" href="{{ path('app_admin_onboarding_tokens') }}">
+            <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6 2 2-2 2 1.5 1.5-2.1 2.1-1.5-1.5-3.6 3.6"/></svg>
-                <span>Invite tokens</span>
+                <span>Administration</span>
             </a>
             {% endif %}
             <a class="nav-link" href="#team">

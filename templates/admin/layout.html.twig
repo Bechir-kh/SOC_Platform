@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<div class="admin-shell">
+    <aside class="admin-sidebar" aria-label="Administration navigation">
+        <a class="admin-brand" href="{{ path('app_admin_dashboard') }}" aria-label="NexBloc administration">
+            <img src="{{ asset('images/logo.png') }}" alt="NexBloc">
+        </a>
+
+        <span class="admin-sidebar-label">Control plane</span>
+        <nav class="admin-nav">
+            <a class="admin-nav-link{% if activeAdminSection|default('accounts') == 'accounts' %} active{% endif %}" href="{{ path('app_admin_dashboard') }}#accounts" aria-label="Users and access">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 12 0v2m3-10a4 4 0 0 0 0-8m3 18v-2a6 6 0 0 0-4-5.65"/></svg>
+                <span>Users & access</span>
+            </a>
+            <a class="admin-nav-link" href="{{ path('app_admin_dashboard') }}#invitations" aria-label="Onboarding tokens">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6 2 2-2 2 1.5 1.5-2.1 2.1-1.5-1.5-3.6 3.6"/></svg>
+                <span>Onboarding</span>
+            </a>
+        </nav>
+
+        <span class="admin-sidebar-label admin-sidebar-label-workspace">Workspace</span>
+        <nav class="admin-nav">
+            <a class="admin-nav-link" href="{{ path('app_soc_home') }}" aria-label="SOC overview">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>SOC overview</span>
+            </a>
+        </nav>
+
+        <div class="admin-sidebar-spacer"></div>
+        <div class="admin-sidebar-divider"></div>
+        <div class="admin-account">
+            <span class="admin-avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            <span class="admin-account-copy">
+                <strong>{{ app.user.fullName }}</strong>
+                <span>Platform administrator</span>
+            </span>
+            <form method="post" action="{{ path('app_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button class="admin-signout" type="submit" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="admin-breadcrumb">NexBloc <span>/</span> <strong>Administration</strong></div>
+            <div class="admin-top-actions">
+                <span class="admin-secure-status"><span></span> Protected control plane</span>
+                <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            {% for message in app.flashes('success') %}
+                <div class="admin-flash admin-flash-success" role="status">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="admin-flash admin-flash-error" role="alert">{{ message }}</div>
+            {% endfor %}
+            {% block admin_content %}{% endblock %}
+        </div>
+    </main>
+</div>
+{% endblock %}
