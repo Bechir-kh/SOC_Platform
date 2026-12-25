@@ -1,0 +1,224 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Incidents · NexBloc SOC{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="{{ path('app_home') }}" aria-label="NexBloc SOC home">
+            <img class="brand-image" src="{{ asset('images/logo.png') }}" alt="NexBloc">
+        </a>
+        <div class="workspace-label">Workspace</div>
+        <nav class="nav-list">
+            <a class="nav-link" href="{{ path('app_home') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Overview</span>
+            </a>
+            <a class="nav-link active" href="{{ path('app_incident_index') }}" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6m-3-3v6"/></svg>
+                <span>Incidents</span>
+            </a>
+            {% if is_granted('ROLE_ANALYST') %}
+                <a class="nav-link" href="{{ path('app_incident_index', {assignee: app.user.id}) }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+                    <span>Assigned to me</span>
+                </a>
+            {% endif %}
+            <a class="nav-link" href="{{ path('app_home') }}#activity">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                <span>Activity</span>
+            </a>
+        </nav>
+
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="sidebar-spacer"></div>
+            <div class="workspace-label">Management</div>
+            <nav class="nav-list">
+                <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6 2 2-2 2 1.5 1.5-2.1 2.1-1.5-1.5-3.6 3.6"/></svg>
+                    <span>Administration</span>
+                </a>
+            </nav>
+        {% else %}
+            <div class="sidebar-spacer"></div>
+        {% endif %}
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-foot">
+            <span class="avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            <span class="user-copy"><span class="user-name">{{ app.user.fullName }}</span><span class="user-role">{% if is_granted('ROLE_ANALYST') %}SOC Analyst{% else %}Team member{% endif %}</span></span>
+            <span class="online-dot" aria-label="Online"></span>
+            <form method="post" action="{{ path('app_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button class="sidebar-signout" type="submit" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="icon-button mobile-menu" type="button" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                NexBloc <span class="breadcrumb-separator">/</span> <strong>Incidents</strong>
+            </div>
+            <div class="top-actions">
+                <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                </button>
+                <span class="avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            </div>
+        </header>
+
+        <div class="content incident-page-content">
+            <section class="page-heading">
+                <div>
+                    <div class="eyebrow">NexBloc // Operations</div>
+                    <h1>Incident queue</h1>
+                    <p class="page-subtitle">Search, triage, and review security incidents across the workspace.</p>
+                </div>
+                <a class="button" href="{{ path('app_home') }}">← Back to overview</a>
+            </section>
+
+            {% for message in app.flashes('success') %}
+                <div class="dashboard-flash dashboard-flash-success" role="status">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="dashboard-flash dashboard-flash-error" role="alert">{{ message }}</div>
+            {% endfor %}
+
+            <section class="panel incident-filter-panel" aria-labelledby="incident-filter-heading">
+                <div class="incident-filter-heading">
+                    <div>
+                        <h2 id="incident-filter-heading">Find an incident</h2>
+                        <p>Combine filters to narrow the queue.</p>
+                    </div>
+                    <span class="incident-total-chip">{{ total }} result{{ total == 1 ? '' : 's' }}</span>
+                </div>
+
+                {% if errors is not empty %}
+                    <div class="admin-form-error" role="alert">
+                        <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+
+                <form class="incident-filters" method="get" action="{{ path('app_incident_index') }}">
+                    <label class="incident-filter-field incident-search-field" for="incident-query">Search
+                        <input id="incident-query" type="search" name="q" value="{{ filters.q }}" maxlength="120" placeholder="Title or description">
+                    </label>
+                    <label class="incident-filter-field" for="incident-status">Status
+                        <select id="incident-status" name="status">
+                            <option value="">Any status</option>
+                            {% for status in statuses %}
+                                <option value="{{ status.value }}" {% if filters.status == status.value %}selected{% endif %}>{{ status.value|replace({'_': ' '})|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="incident-filter-field" for="incident-severity">Severity
+                        <select id="incident-severity" name="severity">
+                            <option value="">Any severity</option>
+                            {% for severity in severities %}
+                                <option value="{{ severity.value }}" {% if filters.severity == severity.value %}selected{% endif %}>{{ severity.value|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="incident-filter-field" for="incident-category">Category
+                        <select id="incident-category" name="category">
+                            <option value="">Any category</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {% if filters.category == category.id ~ '' %}selected{% endif %}>{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="incident-filter-field" for="incident-assignee">Analyst
+                        <select id="incident-assignee" name="assignee">
+                            <option value="">Any analyst</option>
+                            {% for analyst in analysts %}
+                                <option value="{{ analyst.id }}" {% if filters.assignee == analyst.id ~ '' %}selected{% endif %}>{{ analyst.fullName }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="incident-filter-field" for="incident-from">Detected from
+                        <input id="incident-from" type="date" name="from" value="{{ filters.from }}">
+                    </label>
+                    <label class="incident-filter-field" for="incident-to">Detected to
+                        <input id="incident-to" type="date" name="to" value="{{ filters.to }}">
+                    </label>
+                    <div class="incident-filter-actions">
+                        <a class="button" href="{{ path('app_incident_index') }}">Clear filters</a>
+                        <button class="button button-primary" type="submit">Apply filters</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="panel incidents-panel incident-results-panel" aria-labelledby="incident-results-heading">
+                <header class="incidents-toolbar incident-results-toolbar">
+                    <div>
+                        <h2 class="panel-title" id="incident-results-heading">All incidents</h2>
+                        <p class="panel-subtitle">Ordered by detection date, newest first</p>
+                    </div>
+                    <span class="incident-page-indicator">Page {{ page }} of {{ pageCount }}</span>
+                </header>
+                <div class="table-wrap">
+                    <table class="incident-table incident-index-table">
+                        <thead>
+                            <tr><th scope="col">Incident</th><th scope="col">Category</th><th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Assigned analyst</th><th scope="col">Detected</th><th scope="col"><span class="visually-hidden">Open incident</span></th></tr>
+                        </thead>
+                        <tbody>
+                            {% for incident in incidents %}
+                                <tr>
+                                    <td>
+                                        <a class="incident-row-link" href="{{ path('app_incident_show', {id: incident.id}) }}">
+                                            <span class="incident-id">{{ 'INC-%04d'|format(incident.id) }}</span>
+                                            <span class="incident-title">{{ incident.title }}</span>
+                                        </a>
+                                    </td>
+                                    <td>{{ incident.category.name }}</td>
+                                    <td><span class="severity-pill severity-{{ incident.severity.value|lower }}">{{ incident.severity.value|title }}</span></td>
+                                    <td><span class="status-pill status-{{ incident.status.value|lower }}">{{ incident.status.value|replace({'_': ' '})|title }}</span></td>
+                                    <td>
+                                        {% if incident.assignee %}
+                                            <span class="assignee"><span class="avatar">{{ incident.assignee.firstName|first|upper }}{{ incident.assignee.lastName|first|upper }}</span>{{ incident.assignee.fullName }}</span>
+                                        {% else %}
+                                            <span class="incident-unassigned">Unassigned</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="time-cell">{{ incident.detectedAt|date('M j, Y H:i') }}</td>
+                                    <td><a class="incident-open-link" href="{{ path('app_incident_show', {id: incident.id}) }}">View <span aria-hidden="true">→</span></a></td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="7" class="incident-index-empty">{% if filters.q or filters.status or filters.severity or filters.category or filters.assignee or filters.from or filters.to %}No incidents match these filters. Try changing or clearing them.{% else %}No incidents have been created yet.{% endif %}</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <footer class="incident-pagination">
+                    <span>
+                        {% if total == 0 %}
+                            No results
+                        {% else %}
+                            Showing {{ ((page - 1) * pageSize) + 1 }}–{{ min(page * pageSize, total) }} of {{ total }} incidents
+                        {% endif %}
+                    </span>
+                    <nav aria-label="Incident pages">
+                        {% if page > 1 %}
+                            <a class="button" href="{{ path('app_incident_index', filters|merge({page: page - 1})) }}">← Previous</a>
+                        {% else %}
+                            <span class="button is-disabled" aria-disabled="true">← Previous</span>
+                        {% endif %}
+                        <span class="incident-current-page">{{ page }} / {{ pageCount }}</span>
+                        {% if page < pageCount %}
+                            <a class="button" href="{{ path('app_incident_index', filters|merge({page: page + 1})) }}">Next →</a>
+                        {% else %}
+                            <span class="button is-disabled" aria-disabled="true">Next →</span>
+                        {% endif %}
+                    </nav>
+                </footer>
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -1,6 +1,19 @@
 import './stimulus_bootstrap.js';
 import './styles/app.css';
 
+const sidebar = document.querySelector('.sidebar');
+const mobileMenu = document.querySelector('.mobile-menu');
+
+if (sidebar && mobileMenu) {
+    mobileMenu.addEventListener('click', () => {
+        sidebar.classList.toggle('mobile-open');
+    });
+
+    sidebar.querySelectorAll('.nav-link').forEach((link) => {
+        link.addEventListener('click', () => sidebar.classList.remove('mobile-open'));
+    });
+}
+
 const rows = document.querySelector('[data-incident-rows]');
 
 if (rows) {
@@ -9,17 +22,8 @@ if (rows) {
     const resultCount = document.querySelector('[data-result-count]');
     const modal = document.querySelector('[data-incident-modal]');
     const form = document.querySelector('[data-incident-form]');
-    const toast = document.querySelector('[data-toast]');
-    const toastMessage = document.querySelector('[data-toast-message]');
+    const openModalButton = document.querySelector('[data-open-modal]');
     let activeStatus = 'All';
-    let toastTimer;
-
-    const showToast = (message) => {
-        toastMessage.textContent = message;
-        toast.classList.add('visible');
-        window.clearTimeout(toastTimer);
-        toastTimer = window.setTimeout(() => toast.classList.remove('visible'), 2800);
-    };
 
     const filterRows = () => {
         const query = search.value.trim().toLowerCase();
@@ -52,49 +56,32 @@ if (rows) {
 
     search.addEventListener('input', filterRows);
 
-    const closeModal = () => {
-        modal.hidden = true;
-        document.querySelector('[data-open-modal]').focus();
-    };
+    if (openModalButton && modal && form) {
+        const closeModal = () => {
+            modal.hidden = true;
+            openModalButton.focus();
+        };
 
-    document.querySelector('[data-open-modal]').addEventListener('click', () => {
-        modal.hidden = false;
-        form.elements.title.focus();
-    });
+        openModalButton.addEventListener('click', () => {
+            modal.hidden = false;
+            form.elements.title.focus();
+        });
 
-    document.querySelectorAll('[data-close-modal]').forEach((button) => {
-        button.addEventListener('click', closeModal);
-    });
+        document.querySelectorAll('[data-close-modal]').forEach((button) => {
+            button.addEventListener('click', closeModal);
+        });
 
-    modal.addEventListener('click', (event) => {
-        if (event.target === modal) closeModal();
-    });
+        modal.addEventListener('click', (event) => {
+            if (event.target === modal) closeModal();
+        });
 
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !modal.hidden) closeModal();
-    });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.hidden) closeModal();
+        });
+    }
 
-    document.querySelector('[data-refresh]').addEventListener('click', (event) => {
-        const button = event.currentTarget;
-        const icon = button.querySelector('svg');
-        icon.animate(
-            [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }],
-            { duration: 500, easing: 'ease-in-out' },
-        );
-        showToast('Dashboard is up to date');
-    });
-
-    document.querySelector('[data-notifications]').addEventListener('click', () => {
-        showToast('You’re all caught up on notifications');
-    });
-
-    const sidebar = document.querySelector('.sidebar');
-    document.querySelector('.mobile-menu').addEventListener('click', () => {
-        sidebar.classList.toggle('mobile-open');
-    });
-
-    sidebar.querySelectorAll('.nav-link').forEach((link) => {
-        link.addEventListener('click', () => sidebar.classList.remove('mobile-open'));
+    document.querySelector('[data-refresh]').addEventListener('click', () => {
+        window.location.reload();
     });
 
     const overviewLink = sidebar.querySelector('.nav-link[href="#overview"]');

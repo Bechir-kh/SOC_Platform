@@ -37,42 +37,77 @@ final class DashboardController extends AbstractController
         }
 
         $now = new \DateTimeImmutable();
-        $chartStart = $now->setTime((int) $now->format('G'), 0)->modify('-23 hours');
-        $hourlyActivity = array_fill(0, 24, ['detected' => 0, 'resolved' => 0]);
+        $activityRange = $request->query->getString('activityRange');
+        if (!in_array($activityRange, ['24h', '7d', '30d'], true)) {
+            $activityRange = '24h';
+        }
+        $bucketCount = match ($activityRange) {
+            '7d' => 7,
+            '30d' => 30,
+            default => 24,
+        };
+        $chartStart = '24h' === $activityRange
+            ? $now->setTime((int) $now->format('G'), 0)->modify('-23 hours')
+            : $now->setTime(0, 0)->modify(sprintf('-%d days', $bucketCount - 1));
+        $activityBuckets = array_fill(0, $bucketCount, ['detected' => 0, 'resolved' => 0]);
 
         foreach ($incidents->findActivitySince($chartStart) as $incident) {
             $createdAt = $incident->getCreatedAt();
             if ($createdAt >= $chartStart) {
-                $hour = (int) floor(($createdAt->getTimestamp() - $chartStart->getTimestamp()) / 3600);
-                ++$hourlyActivity[$hour]['detected'];
+                $bucket = $this->getActivityBucketIndex($createdAt, $chartStart, $activityRange);
+                if ($bucket < $bucketCount) {
+                    ++$activityBuckets[$bucket]['detected'];
+                }
             }
 
             $resolvedAt = $incident->getResolvedAt();
             if (null !== $resolvedAt && $resolvedAt >= $chartStart) {
-                $hour = (int) floor(($resolvedAt->getTimestamp() - $chartStart->getTimestamp()) / 3600);
-                ++$hourlyActivity[$hour]['resolved'];
+                $bucket = $this->getActivityBucketIndex($resolvedAt, $chartStart, $activityRange);
+                if ($bucket < $bucketCount) {
+                    ++$activityBuckets[$bucket]['resolved'];
+                }
             }
         }
 
-        $maximumHourlyActivity = max(
+        $maximumBucketActivity = max(
             1,
-            ...array_map(static fn (array $hour): int => max($hour['detected'], $hour['resolved']), $hourlyActivity),
+            ...array_map(static fn (array $bucket): int => max($bucket['detected'], $bucket['resolved']), $activityBuckets),
         );
         $chartActivityTotal = array_sum(array_map(
-            static fn (array $hour): int => $hour['detected'] + $hour['resolved'],
-            $hourlyActivity,
+            static fn (array $bucket): int => $bucket['detected'] + $bucket['resolved'],
+            $activityBuckets,
         ));
-        $hourlyActivity = array_map(
-            static fn (array $hour, int $index): array => [
-                'label' => $chartStart->modify(sprintf('+%d hours', $index))->format('H:i'),
-                'detected' => $hour['detected'],
-                'resolved' => $hour['resolved'],
-                'detectedPercent' => (int) round($hour['detected'] / $maximumHourlyActivity * 100),
-                'resolvedPercent' => (int) round($hour['resolved'] / $maximumHourlyActivity * 100),
-            ],
-            $hourlyActivity,
-            array_keys($hourlyActivity),
+        $activityBuckets = array_map(
+            function (array $bucket, int $index) use ($chartStart, $activityRange, $maximumBucketActivity): array {
+                $date = '24h' === $activityRange
+                    ? $chartStart->modify(sprintf('+%d hours', $index))
+                    : $chartStart->modify(sprintf('+%d days', $index));
+
+                return [
+                    'label' => $date->format('24h' === $activityRange ? 'H:i' : 'M j'),
+                    'detected' => $bucket['detected'],
+                    'resolved' => $bucket['resolved'],
+                    'detectedPercent' => (int) round($bucket['detected'] / $maximumBucketActivity * 100),
+                    'resolvedPercent' => (int) round($bucket['resolved'] / $maximumBucketActivity * 100),
+                ];
+            },
+            $activityBuckets,
+            array_keys($activityBuckets),
         );
+        $axisIndexes = match ($activityRange) {
+            '7d' => [0, 1, 3, 5, 6],
+            '30d' => [0, 7, 14, 21, 29],
+            default => [0, 6, 12, 18, 23],
+        };
+        $chartAxis = array_map(
+            static fn (int $index): string => $activityBuckets[$index]['label'],
+            $axisIndexes,
+        );
+        $rangeLabel = match ($activityRange) {
+            '7d' => 'the last 7 days',
+            '30d' => 'the last 30 days',
+            default => 'the last 24 hours',
+        };
 
         $recentIncidents = array_map(
             static function (Incident $incident): array {
@@ -83,6 +118,7 @@ final class DashboardController extends AbstractController
 
                 return [
                     'id' => sprintf('INC-%04d', $incident->getId()),
+                    'entityId' => $incident->getId(),
                     'title' => $incident->getTitle(),
                     'category' => $incident->getCategory()->getName(),
                     'severity' => ucfirst(strtolower($incident->getSeverity()->value)),
@@ -111,8 +147,11 @@ final class DashboardController extends AbstractController
             'categories' => $entityManager->getRepository(Category::class)->findBy([], ['name' => 'ASC']),
             'activity' => $recentActivity,
             'chart' => [
-                'hours' => $hourlyActivity,
+                'buckets' => $activityBuckets,
+                'axis' => $chartAxis,
                 'total' => $chartActivityTotal,
+                'range' => $activityRange,
+                'rangeLabel' => $rangeLabel,
             ],
             'metrics' => [
                 'active' => $incidents->countActive(),
@@ -130,5 +169,17 @@ final class DashboardController extends AbstractController
                 ],
             ],
         ]);
+    }
+
+    private function getActivityBucketIndex(
+        \DateTimeImmutable $eventAt,
+        \DateTimeImmutable $chartStart,
+        string $activityRange,
+    ): int {
+        if ('24h' === $activityRange) {
+            return (int) floor(($eventAt->getTimestamp() - $chartStart->getTimestamp()) / 3600);
+        }
+
+        return $chartStart->diff($eventAt->setTime(0, 0))->days;
     }
 }

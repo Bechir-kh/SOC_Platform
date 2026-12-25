@@ -15,7 +15,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
                 <span>Overview</span>
             </a>
-            <a class="nav-link" href="#incidents">
+            <a class="nav-link" href="{{ path('app_incident_index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6m-3-3v6"/></svg>
                 <span>Incidents</span><span class="nav-count alert">{{ metrics.active }}</span>
             </a>
@@ -38,14 +38,6 @@
                 <span>Administration</span>
             </a>
             {% endif %}
-            <a class="nav-link" href="#team">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-                <span>Team</span>
-            </a>
-            <a class="nav-link" href="#settings">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z" transform="translate(-1 -1) scale(.96)"/></svg>
-                <span>Settings</span>
-            </a>
         </nav>
         <div class="sidebar-divider"></div>
         <div class="sidebar-foot">
@@ -76,10 +68,6 @@
                     <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
                     <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
                 </button>
-                <button class="icon-button" type="button" data-notifications aria-label="Notifications">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
-                    <span class="notification-dot"></span>
-                </button>
                 <span class="avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
             </div>
         </header>
@@ -96,10 +84,12 @@
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
                         Refresh
                     </button>
+                    {% if is_granted('ROLE_ANALYST') %}
                     <button class="button button-primary" type="button" data-open-modal>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                         New incident
                     </button>
+                    {% endif %}
                 </div>
             </section>
             {% for message in app.flashes('success') %}
@@ -134,31 +124,39 @@
 
             <section class="dashboard-grid" aria-label="Security analytics">
                 <article class="panel">
-                    <header class="panel-header">
+                    <header class="panel-header chart-panel-header">
                         <div><h2 class="panel-title">Incident activity</h2><p class="panel-subtitle">Detection and resolution trends</p></div>
-                        <div style="display:flex;align-items:center;gap:12px">
+                        <div class="chart-controls">
                             <div class="chart-legend"><span class="legend-item"><i class="legend-dot"></i>Detected</span><span class="legend-item"><i class="legend-dot cyan"></i>Resolved</span></div>
-                            <select class="select-dark" aria-label="Activity time range"><option>Last 24h</option><option>Last 7 days</option><option>Last 30 days</option></select>
+                            <form method="get" action="{{ path('app_home') }}">
+                                <label class="visually-hidden" for="activity-range">Activity time range</label>
+                                <select class="select-dark" id="activity-range" name="activityRange">
+                                    <option value="24h" {% if chart.range == '24h' %}selected{% endif %}>Last 24h</option>
+                                    <option value="7d" {% if chart.range == '7d' %}selected{% endif %}>Last 7 days</option>
+                                    <option value="30d" {% if chart.range == '30d' %}selected{% endif %}>Last 30 days</option>
+                                </select>
+                                <button class="chart-range-submit" type="submit">Update chart</button>
+                            </form>
                         </div>
                     </header>
                     {% if chart.total > 0 %}
-                    <div class="chart-area" role="img" aria-label="Incident activity in the last 24 hours, {{ chart.total }} events recorded">
-                        <div class="chart-bars">
-                            {% for hour in chart.hours %}
-                                <div class="chart-hour" title="{{ hour.label }} · {{ hour.detected }} detected · {{ hour.resolved }} resolved">
-                                    <span class="chart-bar-pair"><i class="chart-bar detected" style="height:{{ hour.detectedPercent }}%"></i><i class="chart-bar resolved" style="height:{{ hour.resolvedPercent }}%"></i></span>
+                    <div class="chart-area" role="img" aria-label="Incident activity in {{ chart.rangeLabel }}, {{ chart.total }} events recorded">
+                        <div class="chart-bars" style="--chart-bucket-count: {{ chart.buckets|length }}">
+                            {% for bucket in chart.buckets %}
+                                <div class="chart-hour" title="{{ bucket.label }} · {{ bucket.detected }} detected · {{ bucket.resolved }} resolved">
+                                    <span class="chart-bar-pair"><i class="chart-bar detected" style="height:{{ bucket.detectedPercent }}%"></i><i class="chart-bar resolved" style="height:{{ bucket.resolvedPercent }}%"></i></span>
                                 </div>
                             {% endfor %}
                         </div>
-                        <div class="chart-axis"><span>{{ chart.hours[0].label }}</span><span>{{ chart.hours[6].label }}</span><span>{{ chart.hours[12].label }}</span><span>{{ chart.hours[18].label }}</span><span>{{ chart.hours[23].label }}</span></div>
+                        <div class="chart-axis">{% for label in chart.axis %}<span>{{ label }}</span>{% endfor %}</div>
                     </div>
                     {% else %}
-                    <div class="chart-empty">{% if metrics.total > 0 %}No incident activity in the last 24 hours.{% else %}Activity will appear here as your team records incidents.{% endif %}</div>
+                    <div class="chart-empty">{% if metrics.total > 0 %}No incident activity in {{ chart.rangeLabel }}.{% else %}Activity will appear here as your team records incidents.{% endif %}</div>
                     {% endif %}
                 </article>
 
                 <article class="panel">
-                    <header class="panel-header"><div><h2 class="panel-title">By severity</h2><p class="panel-subtitle">Open incidents by priority</p></div><button class="icon-button" type="button" aria-label="Severity chart options"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg></button></header>
+                    <header class="panel-header"><div><h2 class="panel-title">By severity</h2><p class="panel-subtitle">Open incidents by priority</p></div></header>
                     <div class="severity-body">
                         <div class="severity-chart">
                             {% if metrics.active > 0 %}
@@ -180,11 +178,13 @@
             <section class="panel incidents-panel" id="incidents" aria-labelledby="incident-heading">
                 <header class="incidents-toolbar">
                     <h2 class="panel-title" id="incident-heading">Recent incidents <span style="color:#76869b;font:400 9px 'DM Sans',sans-serif">({{ metrics.total }})</span></h2>
-                    <div class="incident-tabs" role="group" aria-label="Filter incidents by status">
+                    <a class="button incident-view-all" href="{{ path('app_incident_index') }}">View all incidents <span aria-hidden="true">→</span></a>
+                    <div class="incident-tabs" role="group" aria-label="Filter recent incidents by status">
                         <button class="tab-button active" type="button" data-status-filter="All">All incidents</button>
                         <button class="tab-button" type="button" data-status-filter="Open">Open</button>
                         <button class="tab-button" type="button" data-status-filter="Investigating">Investigating</button>
                         <button class="tab-button" type="button" data-status-filter="Resolved">Resolved</button>
+                        <button class="tab-button" type="button" data-status-filter="Closed">Closed</button>
                     </div>
                     <label class="search-box">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -193,17 +193,16 @@
                 </header>
                 <div class="table-wrap">
                     <table class="incident-table">
-                        <thead><tr><th>Incident</th><th>Category</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Created</th><th aria-label="Actions"></th></tr></thead>
+                        <thead><tr><th>Incident</th><th>Category</th><th>Severity</th><th>Status</th><th>Assignee</th><th>Created</th></tr></thead>
                         <tbody data-incident-rows>
                             {% for incident in incidents %}
                                 <tr data-incident-row data-status="{{ incident.status }}" data-search="{{ (incident.id ~ ' ' ~ incident.title ~ ' ' ~ incident.category ~ ' ' ~ incident.severity ~ ' ' ~ incident.assignee)|lower }}">
-                                    <td><span class="incident-id">{{ incident.id }}</span><span class="incident-title">{{ incident.title }}</span></td>
+                                    <td><a class="incident-row-link" href="{{ path('app_incident_show', {id: incident.entityId}) }}"><span class="incident-id">{{ incident.id }}</span><span class="incident-title">{{ incident.title }}</span></a></td>
                                     <td><span class="category-cell"><span class="category-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>{{ incident.category }}</span></td>
                                     <td><span class="severity-pill severity-{{ incident.severity|lower }}">{{ incident.severity }}</span></td>
                                     <td><span class="status-pill status-{{ incident.status|lower }}">{{ incident.status }}</span></td>
                                     <td><span class="assignee"><span class="avatar">{{ incident.initials }}</span>{{ incident.assignee }}</span></td>
                                     <td class="time-cell">{{ incident.time }}</td>
-                                    <td><button class="row-menu" type="button" aria-label="More actions for {{ incident.id }}">···</button></td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -236,6 +235,7 @@
     </main>
 </div>
 
+{% if is_granted('ROLE_ANALYST') %}
 <div class="modal-backdrop" data-incident-modal hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <header class="modal-header"><h2 id="modal-title">Create an incident</h2><button class="icon-button" type="button" data-close-modal aria-label="Close dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m18 6-12 12M6 6l12 12"/></svg></button></header>
@@ -251,5 +251,5 @@
         </form>
     </section>
 </div>
-<div class="toast" role="status" aria-live="polite" data-toast><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg><span data-toast-message>Done</span></div>
+{% endif %}
 {% endblock %}

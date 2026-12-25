@@ -17,6 +17,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6 2 2-2 2 1.5 1.5-2.1 2.1-1.5-1.5-3.6 3.6"/></svg>
                 <span>Onboarding</span>
             </a>
+            <a class="admin-nav-link{% if activeAdminSection|default('accounts') == 'categories' %} active{% endif %}" href="{{ path('app_admin_categories') }}" aria-label="Incident categories">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="1"/><circle cx="16" cy="12" r="1"/><circle cx="10" cy="19" r="1"/></svg>
+                <span>Categories</span>
+            </a>
         </nav>
 
         <span class="admin-sidebar-label admin-sidebar-label-workspace">Workspace</span>

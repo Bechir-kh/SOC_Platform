@@ -1,0 +1,274 @@
+{% extends 'base.html.twig' %}
+
+{% set incidentNumber = 'INC-%04d'|format(incident.id) %}
+{% block title %}{{ incidentNumber }} · NexBloc SOC{% endblock %}
+
+{% block body %}
+<div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="{{ path('app_home') }}" aria-label="NexBloc SOC home">
+            <img class="brand-image" src="{{ asset('images/logo.png') }}" alt="NexBloc">
+        </a>
+        <div class="workspace-label">Workspace</div>
+        <nav class="nav-list">
+            <a class="nav-link" href="{{ path('app_home') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                <span>Overview</span>
+            </a>
+            <a class="nav-link active" href="{{ path('app_incident_index') }}" aria-current="page">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 12h6m-3-3v6"/></svg>
+                <span>Incidents</span>
+            </a>
+            {% if is_granted('ROLE_ANALYST') %}
+                <a class="nav-link" href="{{ path('app_incident_index', {assignee: app.user.id}) }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
+                    <span>Assigned to me</span>
+                </a>
+            {% endif %}
+        </nav>
+        {% if is_granted('ROLE_ADMIN') %}
+            <div class="sidebar-spacer"></div>
+            <div class="workspace-label">Management</div>
+            <nav class="nav-list">
+                <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m10.9 12.1 8.6-8.6 2 2-2 2 1.5 1.5-2.1 2.1-1.5-1.5-3.6 3.6"/></svg>
+                    <span>Administration</span>
+                </a>
+            </nav>
+        {% else %}
+            <div class="sidebar-spacer"></div>
+        {% endif %}
+        <div class="sidebar-divider"></div>
+        <div class="sidebar-foot">
+            <span class="avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            <span class="user-copy"><span class="user-name">{{ app.user.fullName }}</span><span class="user-role">{% if is_granted('ROLE_ANALYST') %}SOC Analyst{% else %}Team member{% endif %}</span></span>
+            <span class="online-dot" aria-label="Online"></span>
+            <form method="post" action="{{ path('app_logout') }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                <button class="sidebar-signout" type="submit" aria-label="Sign out" title="Sign out">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div class="breadcrumb">
+                <button class="icon-button mobile-menu" type="button" aria-label="Open menu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                NexBloc <span class="breadcrumb-separator">/</span>
+                <a href="{{ path('app_incident_index') }}">Incidents</a>
+                <span class="breadcrumb-separator">/</span> <strong>{{ incidentNumber }}</strong>
+            </div>
+            <div class="top-actions">
+                <button class="icon-button theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false">
+                    <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+                    <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg>
+                </button>
+                <span class="avatar">{{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}</span>
+            </div>
+        </header>
+
+        <div class="content incident-detail-content">
+            <a class="incident-back-link" href="{{ path('app_incident_index') }}">← Back to incident queue</a>
+            {% for message in app.flashes('success') %}
+                <div class="dashboard-flash dashboard-flash-success" role="status">{{ message }}</div>
+            {% endfor %}
+            {% for message in app.flashes('error') %}
+                <div class="dashboard-flash dashboard-flash-error" role="alert">{{ message }}</div>
+            {% endfor %}
+            <section class="incident-detail-heading">
+                <div class="incident-detail-heading-main">
+                    <span class="incident-detail-id">{{ incidentNumber }} <span>·</span> {{ incident.category.name }}</span>
+                    <h1>{{ incident.title }}</h1>
+                    <p class="page-subtitle">Created by {{ incident.createdBy.fullName }} on {{ incident.createdAt|date('M j, Y \\a\\t H:i') }}</p>
+                </div>
+                <div class="incident-detail-badges">
+                    <span class="severity-pill severity-{{ incident.severity.value|lower }}">{{ incident.severity.value|title }}</span>
+                    <span class="status-pill status-{{ incident.status.value|lower }}">{{ incident.status.value|replace({'_': ' '})|title }}</span>
+                </div>
+            </section>
+
+            <div class="incident-detail-grid">
+                <div class="incident-detail-main-column">
+                    <section class="panel incident-detail-panel" aria-labelledby="incident-description-heading">
+                        <header class="incident-panel-header">
+                            <div><span class="incident-section-kicker">Case overview</span><h2 id="incident-description-heading">Incident description</h2></div>
+                            <span class="incident-detail-number">{{ incidentNumber }}</span>
+                        </header>
+                        <div class="incident-description">{{ incident.description }}</div>
+                    </section>
+
+                    <section class="panel incident-detail-panel" aria-labelledby="investigation-notes-heading">
+                        <header class="incident-panel-header">
+                            <div><span class="incident-section-kicker">Analyst workspace</span><h2 id="investigation-notes-heading">Investigation notes <span class="incident-section-count">{{ incident.comments|length }}</span></h2></div>
+                        </header>
+                        <div class="incident-record-list">
+                            {% for comment in incident.comments %}
+                                <article class="incident-record">
+                                    <span class="incident-record-avatar">{{ comment.author.firstName|first|upper }}{{ comment.author.lastName|first|upper }}</span>
+                                    <div class="incident-record-body">
+                                        <header><strong>{{ comment.author.fullName }}</strong><time datetime="{{ comment.createdAt|date('c') }}">{{ comment.createdAt|date('M j, Y H:i') }}</time></header>
+                                        <p>{{ comment.content }}</p>
+                                    </div>
+                                </article>
+                            {% else %}
+                                <p class="incident-section-empty">No investigation notes have been added yet.</p>
+                            {% endfor %}
+                        </div>
+                        {% if is_granted('ROLE_ANALYST') and incident.status.value != 'CLOSED' %}
+                            <form class="incident-entry-form" method="post" action="{{ path('app_incident_add_comment', {id: incident.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('add-comment-' ~ incident.id) }}">
+                                <label for="incident-comment-content">Add an investigation note
+                                    <textarea id="incident-comment-content" name="content" maxlength="5000" required placeholder="Record findings, actions taken, or next steps..."></textarea>
+                                </label>
+                                <button class="button button-primary" type="submit">Add note</button>
+                            </form>
+                        {% endif %}
+                    </section>
+
+                    <section class="panel incident-detail-panel" aria-labelledby="evidence-heading">
+                        <header class="incident-panel-header">
+                            <div><span class="incident-section-kicker">Collected indicators</span><h2 id="evidence-heading">Evidence <span class="incident-section-count">{{ incident.evidence|length }}</span></h2></div>
+                        </header>
+                        <div class="incident-record-list incident-evidence-list">
+                            {% for evidence in incident.evidence %}
+                                <article class="incident-evidence-record">
+                                    <div class="incident-evidence-topline">
+                                        <span class="incident-evidence-type">{{ evidence.type.value }}</span>
+                                        <time datetime="{{ evidence.createdAt|date('c') }}">{{ evidence.createdAt|date('M j, Y H:i') }}</time>
+                                    </div>
+                                    <code>{{ evidence.value }}</code>
+                                    {% if evidence.description %}<p>{{ evidence.description }}</p>{% endif %}
+                                    <span class="incident-evidence-author">Added by {{ evidence.addedBy.fullName }}</span>
+                                </article>
+                            {% else %}
+                                <p class="incident-section-empty">No evidence has been attached to this incident.</p>
+                            {% endfor %}
+                        </div>
+                        {% if is_granted('ROLE_ANALYST') and incident.status.value != 'CLOSED' %}
+                            <form class="incident-entry-form incident-evidence-form" method="post" action="{{ path('app_incident_add_evidence', {id: incident.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('add-evidence-' ~ incident.id) }}">
+                                <label for="incident-evidence-type">Evidence type
+                                    <select id="incident-evidence-type" name="type" required>
+                                        {% for evidenceType in evidenceTypes %}
+                                            <option value="{{ evidenceType.value }}">{{ evidenceType.value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </label>
+                                <label for="incident-evidence-value">Value
+                                    <textarea id="incident-evidence-value" name="value" maxlength="4000" required placeholder="IP address, hash, URL, file reference, or log entry..."></textarea>
+                                </label>
+                                <label for="incident-evidence-description">Description <span>(optional)</span>
+                                    <textarea id="incident-evidence-description" name="description" maxlength="2000" placeholder="Context about this indicator..."></textarea>
+                                </label>
+                                <button class="button button-primary" type="submit">Add evidence</button>
+                            </form>
+                        {% endif %}
+                    </section>
+                </div>
+
+                <aside class="incident-detail-aside">
+                    <section class="panel incident-detail-panel" aria-labelledby="tracking-heading">
+                        <header class="incident-panel-header">
+                            <div><span class="incident-section-kicker">Tracking</span><h2 id="tracking-heading">Incident details</h2></div>
+                        </header>
+                        <dl class="incident-metadata">
+                            <div><dt>Current status</dt><dd><span class="status-pill status-{{ incident.status.value|lower }}">{{ incident.status.value|replace({'_': ' '})|title }}</span></dd></div>
+                            <div><dt>Severity</dt><dd><span class="severity-pill severity-{{ incident.severity.value|lower }}">{{ incident.severity.value|title }}</span></dd></div>
+                            <div><dt>Category</dt><dd>{{ incident.category.name }}</dd></div>
+                            <div><dt>Assigned analyst</dt><dd>{% if incident.assignee %}{{ incident.assignee.fullName }}{% else %}<span class="incident-unassigned">Unassigned</span>{% endif %}</dd></div>
+                            <div><dt>Detected</dt><dd>{{ incident.detectedAt|date('M j, Y H:i') }}</dd></div>
+                            <div><dt>Created</dt><dd>{{ incident.createdAt|date('M j, Y H:i') }}</dd></div>
+                            <div><dt>Last updated</dt><dd>{{ incident.updatedAt|date('M j, Y H:i') }}</dd></div>
+                            {% if incident.resolvedAt %}<div><dt>Resolved</dt><dd>{{ incident.resolvedAt|date('M j, Y H:i') }}</dd></div>{% endif %}
+                        </dl>
+                    </section>
+
+                    {% if is_granted('ROLE_ANALYST') %}
+                        <section class="panel incident-detail-panel" aria-labelledby="incident-actions-heading">
+                            <header class="incident-panel-header">
+                                <div><span class="incident-section-kicker">Workflow</span><h2 id="incident-actions-heading">Manage incident</h2></div>
+                            </header>
+                            {% if incident.status.value == 'CLOSED' %}
+                                <p class="incident-closed-note">This incident is closed and read-only.</p>
+                            {% else %}
+                                {% if nextStatus %}
+                                    <form class="incident-status-form" method="post" action="{{ path('app_incident_change_status', {id: incident.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('change-status-' ~ incident.id) }}">
+                                        <input type="hidden" name="status" value="{{ nextStatus.value }}">
+                                        <button class="button button-primary" type="submit">
+                                            {% if nextStatus.value == 'INVESTIGATING' %}Start investigation
+                                            {% elseif nextStatus.value == 'RESOLVED' %}Mark as resolved
+                                            {% else %}Close incident{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}
+                                <form id="incident-edit-form" class="incident-action-form" method="post" action="{{ path('app_incident_update', {id: incident.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('update-incident-' ~ incident.id) }}">
+                                    <label for="incident-edit-title">Title
+                                        <input id="incident-edit-title" name="title" maxlength="180" required value="{{ incident.title }}">
+                                    </label>
+                                    <label for="incident-edit-description">Description
+                                        <textarea id="incident-edit-description" name="description" maxlength="10000" required>{{ incident.description }}</textarea>
+                                    </label>
+                                    <label for="incident-edit-category">Category
+                                        <select id="incident-edit-category" name="category" required>
+                                            {% for category in categories %}
+                                                <option value="{{ category.id }}" {% if incident.category.id == category.id %}selected{% endif %}>{{ category.name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label for="incident-edit-severity">Severity
+                                        <select id="incident-edit-severity" name="severity" required>
+                                            {% for severity in severities %}
+                                                <option value="{{ severity.value }}" {% if incident.severity == severity %}selected{% endif %}>{{ severity.value|title }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <label for="incident-edit-assignee">Assigned analyst
+                                        <select id="incident-edit-assignee" name="assignee">
+                                            <option value="" {% if not incident.assignee %}selected{% endif %}>Unassigned</option>
+                                            {% for analyst in analysts %}
+                                                <option value="{{ analyst.id }}" {% if incident.assignee and incident.assignee.id == analyst.id %}selected{% endif %}>{{ analyst.fullName }}{% if incident.assignee and incident.assignee.id == analyst.id and not currentAssigneeAssignable %} (no longer assignable){% endif %}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </label>
+                                    <div class="incident-action-actions">
+                                        <button class="button button-primary" type="submit">Save changes</button>
+                                    </div>
+                                </form>
+                            {% endif %}
+                        </section>
+                    {% endif %}
+
+                    <section class="panel incident-detail-panel incident-history-panel" aria-labelledby="incident-history-heading">
+                        <header class="incident-panel-header">
+                            <div><span class="incident-section-kicker">Audit trail</span><h2 id="incident-history-heading">History <span class="incident-section-count">{{ incident.history|length }}</span></h2></div>
+                        </header>
+                        <ol class="incident-timeline">
+                            {% for entry in incident.history %}
+                                <li>
+                                    <span class="incident-timeline-mark" aria-hidden="true"></span>
+                                    <div class="incident-timeline-entry">
+                                        <strong>{{ entry.action|replace({'_': ' '})|title }}</strong>
+                                        {% if entry.oldValue or entry.newValue %}
+                                            <p>{% if entry.oldValue %}<span>{{ entry.oldValue }}</span> <b aria-label="changed to">→</b> {% endif %}<span>{{ entry.newValue }}</span></p>
+                                        {% endif %}
+                                        <span class="incident-timeline-actor">{{ entry.author.fullName }}</span>
+                                        <time datetime="{{ entry.createdAt|date('c') }}">{{ entry.createdAt|date('M j, Y H:i') }}</time>
+                                    </div>
+                                </li>
+                            {% else %}
+                                <li class="incident-section-empty">No history is recorded for this incident.</li>
+                            {% endfor %}
+                        </ol>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

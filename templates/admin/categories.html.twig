@@ -1,0 +1,73 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Incident categories · NexBloc SOC{% endblock %}
+
+{% block admin_content %}
+    <section class="admin-page-heading admin-edit-heading">
+        <div>
+            <span class="eyebrow">NexBloc // Configuration</span>
+            <h1>Incident categories</h1>
+            <p class="page-subtitle">Maintain the categories analysts use to classify security incidents.</p>
+        </div>
+        <a class="button" href="{{ path('app_admin_dashboard') }}">← Admin control center</a>
+    </section>
+
+    <section class="panel admin-directory-panel" id="category-directory" aria-labelledby="category-directory-heading">
+        <header class="admin-section-header">
+            <div>
+                <span class="admin-section-kicker">Classification</span>
+                <h2 id="category-directory-heading">Category directory</h2>
+                <p>Categories linked to incidents cannot be deleted.</p>
+            </div>
+            <span class="incident-total-chip">{{ categories|length }} categor{{ categories|length == 1 ? 'y' : 'ies' }}</span>
+        </header>
+
+        {% if errors is not empty %}
+            <div class="admin-form-error" role="alert">
+                <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+
+        <form class="admin-category-form" method="post" action="{{ path('app_admin_categories') }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('create-category') }}">
+            <div class="admin-edit-fields">
+                <label class="admin-form-label" for="new-category-name">New category name
+                    <input class="admin-form-control" id="new-category-name" name="name" maxlength="80" required value="{{ values.name }}" placeholder="e.g. Cloud security">
+                </label>
+                <label class="admin-form-label" for="new-category-description">Description <span>(optional)</span>
+                    <textarea class="admin-form-control admin-category-description" id="new-category-description" name="description" maxlength="2000" placeholder="What incidents belong here?">{{ values.description }}</textarea>
+                </label>
+            </div>
+            <button class="button button-primary" type="submit">Create category</button>
+        </form>
+
+        <div class="admin-table-wrap">
+            <table class="admin-user-table admin-category-table">
+                <thead>
+                    <tr><th scope="col">Category</th><th scope="col">Description</th><th scope="col">Incidents</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+                </thead>
+                <tbody>
+                    {% for category in categories %}
+                        <tr>
+                            <td><strong>{{ category.name }}</strong></td>
+                            <td>{{ category.description ?: 'No description' }}</td>
+                            <td>{{ incidentCounts[category.id] }}</td>
+                            <td>
+                                <div class="admin-category-actions">
+                                    <a class="admin-edit-link" href="{{ path('app_admin_category_edit', {id: category.id}) }}">Edit</a>
+                                    <form method="post" action="{{ path('app_admin_category_delete', {id: category.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('delete-category-' ~ category.id) }}">
+                                        <button class="admin-status-action is-disable" type="submit"{% if incidentCounts[category.id] > 0 %} disabled title="This category is used by incidents"{% endif %}>Delete</button>
+                                    </form>
+                                    {% if incidentCounts[category.id] > 0 %}<span class="admin-category-in-use">In use</span>{% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr><td class="admin-empty-row" colspan="4">No incident categories have been created.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

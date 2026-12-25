@@ -1,0 +1,46 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Edit category · NexBloc SOC{% endblock %}
+
+{% block admin_content %}
+    <section class="admin-page-heading admin-edit-heading">
+        <div>
+            <span class="eyebrow">NexBloc // Configuration</span>
+            <h1>Edit category</h1>
+            <p class="page-subtitle">Update the classification details for {{ category.name }}.</p>
+        </div>
+        <a class="button" href="{{ path('app_admin_categories', {'_fragment': 'category-directory'}) }}">← Back to categories</a>
+    </section>
+
+    <section class="panel admin-edit-panel" aria-labelledby="edit-category-heading">
+        <header class="admin-section-header">
+            <div>
+                <span class="admin-section-kicker">Category details</span>
+                <h2 id="edit-category-heading">{{ category.name }}</h2>
+                <p>Changes apply to all incidents currently using this category.</p>
+            </div>
+        </header>
+
+        {% if errors is not empty %}
+            <div class="admin-form-error admin-edit-errors" role="alert">
+                <ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+
+        <form class="admin-edit-form" method="post" action="{{ path('app_admin_category_edit', {id: category.id}) }}">
+            <input type="hidden" name="_token" value="{{ csrf_token('edit-category-' ~ category.id) }}">
+            <div class="admin-edit-fields">
+                <label class="admin-form-label admin-form-span" for="category-name">Category name
+                    <input class="admin-form-control" id="category-name" name="name" maxlength="80" required value="{{ values.name }}">
+                </label>
+                <label class="admin-form-label admin-form-span" for="category-description">Description <span>(optional)</span>
+                    <textarea class="admin-form-control admin-category-description" id="category-description" name="description" maxlength="2000">{{ values.description }}</textarea>
+                </label>
+            </div>
+            <div class="admin-edit-actions">
+                <span class="admin-field-help">{{ incidentCount }} incident{{ incidentCount == 1 ? '' : 's' }} use this category.</span>
+                <button class="button button-primary" type="submit">Save category</button>
+            </div>
+        </form>
+    </section>
+{% endblock %}

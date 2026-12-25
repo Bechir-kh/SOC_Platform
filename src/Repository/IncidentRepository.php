@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Enum\IncidentSeverity;
 use App\Entity\Enum\IncidentStatus;
 use App\Entity\Incident;
+use Doctrine\ORM\QueryBuilder;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -26,6 +27,49 @@ final class IncidentRepository extends ServiceEntityRepository
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * @param array{
+     *     search: string,
+     *     status: IncidentStatus|null,
+     *     severity: IncidentSeverity|null,
+     *     categoryId: int|null,
+     *     assigneeId: int|null,
+     *     detectedFrom: \DateTimeImmutable|null,
+     *     detectedBefore: \DateTimeImmutable|null
+     * } $filters
+     *
+     * @return list<Incident>
+     */
+    public function findFiltered(array $filters, int $page, int $pageSize): array
+    {
+        return $this->createFilteredQueryBuilder($filters)
+            ->orderBy('incident.detectedAt', 'DESC')
+            ->addOrderBy('incident.id', 'DESC')
+            ->setFirstResult(($page - 1) * $pageSize)
+            ->setMaxResults($pageSize)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @param array{
+     *     search: string,
+     *     status: IncidentStatus|null,
+     *     severity: IncidentSeverity|null,
+     *     categoryId: int|null,
+     *     assigneeId: int|null,
+     *     detectedFrom: \DateTimeImmutable|null,
+     *     detectedBefore: \DateTimeImmutable|null
+     * } $filters
+     */
+    public function countFiltered(array $filters): int
+    {
+        return (int) $this->createFilteredQueryBuilder($filters)
+            ->select('COUNT(incident.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /** @return list<Incident> */
@@ -93,5 +137,53 @@ final class IncidentRepository extends ServiceEntityRepository
             ->setParameter('since', $since)
             ->getQuery()
             ->getSingleScalarResult();
+    }
+
+    /**
+     * @param array{
+     *     search: string,
+     *     status: IncidentStatus|null,
+     *     severity: IncidentSeverity|null,
+     *     categoryId: int|null,
+     *     assigneeId: int|null,
+     *     detectedFrom: \DateTimeImmutable|null,
+     *     detectedBefore: \DateTimeImmutable|null
+     * } $filters
+     */
+    private function createFilteredQueryBuilder(array $filters): QueryBuilder
+    {
+        $queryBuilder = $this->createQueryBuilder('incident')
+            ->innerJoin('incident.category', 'category')
+            ->addSelect('category')
+            ->leftJoin('incident.assignee', 'assignee')
+            ->addSelect('assignee')
+            ->innerJoin('incident.createdBy', 'createdBy')
+            ->addSelect('createdBy');
+
+        if ('' !== $filters['search']) {
+            $queryBuilder
+                ->andWhere('(LOWER(incident.title) LIKE :search OR LOWER(incident.description) LIKE :search)')
+                ->setParameter('search', '%'.mb_strtolower($filters['search']).'%');
+        }
+        if (null !== $filters['status']) {
+            $queryBuilder->andWhere('incident.status = :status')->setParameter('status', $filters['status']);
+        }
+        if (null !== $filters['severity']) {
+            $queryBuilder->andWhere('incident.severity = :severity')->setParameter('severity', $filters['severity']);
+        }
+        if (null !== $filters['categoryId']) {
+            $queryBuilder->andWhere('category.id = :categoryId')->setParameter('categoryId', $filters['categoryId']);
+        }
+        if (null !== $filters['assigneeId']) {
+            $queryBuilder->andWhere('assignee.id = :assigneeId')->setParameter('assigneeId', $filters['assigneeId']);
+        }
+        if (null !== $filters['detectedFrom']) {
+            $queryBuilder->andWhere('incident.detectedAt >= :detectedFrom')->setParameter('detectedFrom', $filters['detectedFrom']);
+        }
+        if (null !== $filters['detectedBefore']) {
+            $queryBuilder->andWhere('incident.detectedAt < :detectedBefore')->setParameter('detectedBefore', $filters['detectedBefore']);
+        }
+
+        return $queryBuilder;
     }
 }

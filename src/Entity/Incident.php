@@ -17,14 +17,17 @@ class Incident
 {
     /** @var Collection<int, Comment> */
     #[ORM\OneToMany(targetEntity: Comment::class, mappedBy: 'incident', orphanRemoval: true)]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
     private Collection $comments;
 
     /** @var Collection<int, Evidence> */
     #[ORM\OneToMany(targetEntity: Evidence::class, mappedBy: 'incident', orphanRemoval: true)]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
     private Collection $evidence;
 
     /** @var Collection<int, IncidentHistory> */
     #[ORM\OneToMany(targetEntity: IncidentHistory::class, mappedBy: 'incident', orphanRemoval: true)]
+    #[ORM\OrderBy(['createdAt' => 'ASC'])]
     private Collection $history;
 
     public function __construct(
@@ -46,6 +49,7 @@ class Incident
         #[ORM\Column]
         private \DateTimeImmutable $detectedAt = new \DateTimeImmutable(),
     ) {
+        $this->assertAssignableAnalyst($assignee);
         $this->status = IncidentStatus::OPEN;
         $this->createdAt = new \DateTimeImmutable();
         $this->updatedAt = $this->createdAt;
@@ -83,7 +87,13 @@ class Incident
 
     public function setTitle(string $title): self
     {
-        $this->title = trim($title);
+        $title = trim($title);
+        if ($this->title === $title) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
+        $this->title = $title;
         $this->touch();
 
         return $this;
@@ -96,7 +106,13 @@ class Incident
 
     public function setDescription(string $description): self
     {
-        $this->description = trim($description);
+        $description = trim($description);
+        if ($this->description === $description) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
+        $this->description = $description;
         $this->touch();
 
         return $this;
@@ -109,6 +125,11 @@ class Incident
 
     public function setSeverity(IncidentSeverity $severity): self
     {
+        if ($this->severity === $severity) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
         $this->severity = $severity;
         $this->touch();
 
@@ -120,12 +141,35 @@ class Incident
         return $this->status;
     }
 
+    public function getNextStatus(): ?IncidentStatus
+    {
+        return match ($this->status) {
+            IncidentStatus::OPEN => IncidentStatus::INVESTIGATING,
+            IncidentStatus::INVESTIGATING => IncidentStatus::RESOLVED,
+            IncidentStatus::RESOLVED => IncidentStatus::CLOSED,
+            IncidentStatus::CLOSED => null,
+        };
+    }
+
     public function setStatus(IncidentStatus $status): self
     {
+        if ($this->status === $status) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
+        if ($this->getNextStatus() !== $status) {
+            throw new \DomainException(sprintf(
+                'Incident status cannot transition from %s to %s.',
+                $this->status->value,
+                $status->value,
+            ));
+        }
+
         $this->status = $status;
-        $this->resolvedAt = in_array($status, [IncidentStatus::RESOLVED, IncidentStatus::CLOSED], true)
-            ? new \DateTimeImmutable()
-            : null;
+        if (IncidentStatus::RESOLVED === $status) {
+            $this->resolvedAt = new \DateTimeImmutable();
+        }
         $this->touch();
 
         return $this;
@@ -138,6 +182,11 @@ class Incident
 
     public function setCategory(Category $category): self
     {
+        if ($this->category === $category) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
         $this->category = $category;
         $this->touch();
 
@@ -156,6 +205,13 @@ class Incident
 
     public function setAssignee(?User $assignee): self
     {
+        if ($this->assignee === $assignee) {
+            return $this;
+        }
+
+        $this->assertNotClosed();
+        $this->assertAssignableAnalyst($assignee);
+
         $this->assignee = $assignee;
         $this->touch();
 
@@ -209,5 +265,19 @@ class Incident
     private function touch(): void
     {
         $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    private function assertNotClosed(): void
+    {
+        if (IncidentStatus::CLOSED === $this->status) {
+            throw new \DomainException('Closed incidents are read-only.');
+        }
+    }
+
+    private function assertAssignableAnalyst(?User $assignee): void
+    {
+        if (null !== $assignee && (!$assignee->isActive() || !in_array('ROLE_ANALYST', $assignee->getRoles(), true))) {
+            throw new \DomainException('Incidents can only be assigned to active analysts.');
+        }
     }
 }

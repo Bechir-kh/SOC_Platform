@@ -27,6 +27,12 @@ The command prompts for the administrator's email, first name, last name, and pa
 
 After signing in, administrators land on the `/admin` control center, where they can manage account details and access, disable or enable accounts, delete accounts without incident/audit history, and generate analyst invitations. Accounts with recorded history must be disabled rather than deleted. Administrators cannot disable or delete their own account or remove the last active administrator. The `/admin/onboarding-tokens` URL remains available as an alias. Invite plaintext is displayed once; only its hash is stored. Registration also rejects tokens that would grant administrator access.
 
+Use **Incidents** or `/incidents` to browse the full incident queue. The list supports server-side search and filters by status, severity, category, assigned analyst, and detection date, with 20 incidents per page. Open an incident to view its description, tracking details, investigation notes, evidence records, and audit history. Analysts can add notes and evidence from the detail page; each addition is attributed and recorded in the audit trail. Closed incidents do not accept further changes.
+
+Analysts can edit incident titles and descriptions, change category or severity, and assign or unassign an active analyst from the detail page. Status transitions must follow **Open → Investigating → Resolved → Closed**; resolution time and old/new status, category, severity, assignment, and detail values are recorded in the audit history. Closed incidents are read-only.
+
+Administrators can create, edit, and delete categories from **Categories** in the control plane or at `/admin/categories`. A category currently assigned to any incident cannot be deleted.
+
 Do not issue invite tokens from the command line. The administrator bootstrap command refuses to create another administrator when one already exists.
 
 ## Tests

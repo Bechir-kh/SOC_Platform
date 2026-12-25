@@ -448,6 +448,72 @@ final class AuthControllerTest extends WebTestCase
         self::assertSelectorExists('.chart-bars .chart-bar.detected');
     }
 
+    public function testAdministratorCannotCreateIncidents(): void
+    {
+        $client = $this->client;
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $administrator = new User('admin@example.test', '', 'Alex', 'Morgan', ['ROLE_ADMIN']);
+        $administrator->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($administrator, 'correct horse battery staple'));
+        $entityManager->persist($administrator);
+        $entityManager->flush();
+        $this->login($client, 'admin@example.test');
+
+        $client->request('GET', '/admin');
+        self::assertSelectorNotExists('[data-open-modal]');
+        $crawler = $client->request('GET', '/soc');
+        self::assertSelectorNotExists('[data-open-modal]');
+        self::assertSelectorNotExists('[data-incident-form]');
+        $client->request('POST', '/incidents', [
+            '_token' => 'invalid',
+            'title' => 'Administrator-created incident',
+            'description' => 'Only analysts can create incidents.',
+            'severity' => 'HIGH',
+        ]);
+
+        self::assertResponseStatusCodeSame(403);
+        self::assertSame(0, $entityManager->getRepository(Incident::class)->count([]));
+    }
+
+    public function testDashboardActivityRangeSelectUpdatesTheChart(): void
+    {
+        $client = $this->client;
+        $entityManager = static::getContainer()->get(EntityManagerInterface::class);
+        $analyst = new User('chart@example.test', '', 'Jordan', 'Lee');
+        $analyst->setPassword(static::getContainer()->get(UserPasswordHasherInterface::class)->hashPassword($analyst, 'correct horse battery staple'));
+        $category = new Category('Network', 'Network security incidents');
+        $entityManager->persist($analyst);
+        $entityManager->persist($category);
+        $entityManager->flush();
+        $entityManager->persist(new Incident(
+            'Recent activity',
+            'Incident to populate the chart.',
+            IncidentSeverity::MEDIUM,
+            $category,
+            $analyst,
+        ));
+        $entityManager->flush();
+        $this->login($client, 'chart@example.test');
+
+        $client->request('GET', '/soc?activityRange=7d');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(7, '.chart-bars .chart-hour');
+        self::assertSelectorExists('#activity-range option[value="7d"][selected]');
+        self::assertSelectorExists('[aria-label*="the last 7 days"]');
+
+        $client->request('GET', '/soc?activityRange=30d');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(30, '.chart-bars .chart-hour');
+        self::assertSelectorExists('#activity-range option[value="30d"][selected]');
+
+        $client->request('GET', '/soc?activityRange=invalid');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(24, '.chart-bars .chart-hour');
+        self::assertSelectorExists('#activity-range option[value="24h"][selected]');
+    }
+
     private function createInviteToken(string $expiresAt = '+1 day', array $roles = ['ROLE_ANALYST']): string
     {
         $plainToken = bin2hex(random_bytes(24));
